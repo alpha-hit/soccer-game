@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Boot Derby — a tiny arcade soccer game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="960" height="600" aria-label="Golden Boot Derby soccer game"></canvas>
+  <div id="bar">
+    <span class="hint">Move <b>WASD / arrows</b> · Shoot <b>Space</b> · Pass <b>X</b> · Sprint <b>Shift</b> · Pause <b>P</b> · Mute <b>M</b> · Restart <b>R</b></span>
+    <span id="fps"></span>
+  </div>
+  <p id="foot">Golden Boot Derby — an original arcade soccer game. Amber Foxes vs Cobalt Sharks, 2-minute match, first to the final whistle wins. Static files only, no network.</p>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
