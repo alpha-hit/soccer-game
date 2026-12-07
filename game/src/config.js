@@ -24,7 +24,8 @@ export const BALL = {
   stopSpeed: 6,
   maxSpeed: 780,
   shootPower: 640,
-  passPower: 380,
+  passMin: 320,        // slowest pass (short, to feet)
+  passMax: 540,        // longest driven pass — power scales with distance
   dribbleGap: 15,      // ball sits this far ahead of its owner
   stealRadius: 20,
 };
@@ -40,14 +41,16 @@ export const PLAYER = {
   tackleCooldown: 1.1,
   // How far a keeper may roam from their own goal line.
   keeperRange: 96,
+  // Keeper dive speed multiplier once a shot is read.
+  keeperDive: 1.35,
 };
 
 // Difficulty presets: what changes is the away side's pace, reaction and
 // shooting nerve — the player's team plays the same at every level.
 export const DIFFICULTY = {
-  friendly: { label: 'Friendly', aiSpeed: 0.86, aiReact: 0.55, aiShoot: 0.42, gkSave: 0.30, hint: 'A gentle kickabout. Learn the ropes.' },
-  derby:    { label: 'Derby',    aiSpeed: 1.0,  aiReact: 0.8,  aiShoot: 0.6,  gkSave: 0.45, hint: 'Even sides. The crowd expects a show.' },
-  legend:   { label: 'Legend',   aiSpeed: 1.12, aiReact: 1.0, aiShoot: 0.78, gkSave: 0.6,  hint: 'The Sharks are ruthless. Bring your best boots.' },
+  friendly: { label: 'Friendly', aiSpeed: 0.86, aiReact: 0.55, aiShoot: 0.42, gkSave: 0.42, hint: 'A gentle kickabout. Learn the ropes.' },
+  derby:    { label: 'Derby',    aiSpeed: 1.0,  aiReact: 0.8,  aiShoot: 0.6,  gkSave: 0.58, hint: 'Even sides. The crowd expects a show.' },
+  legend:   { label: 'Legend',   aiSpeed: 1.12, aiReact: 1.0, aiShoot: 0.78, gkSave: 0.72, hint: 'The Sharks are ruthless. Bring your best boots.' },
 };
 
 export const TEAMS = {
@@ -71,12 +74,14 @@ export const TEAMS = {
 
 // Formation: five-a-side. Each entry is a home-spot as a fraction of the
 // pitch (x from the home goal, y from the top touchline). The away side
-// mirrors it. Roles: gk, df, df, mf, fw.
+// mirrors it. Roles: gk, df, df, mf, fw. The line sits high — defenders
+// start close enough to midfield to get goal-side before a counter
+// becomes a shot, instead of chasing it from their own box.
 export const FORMATION = [
   { role: 'gk', x: 0.055, y: 0.5, num: 1 },
-  { role: 'df', x: 0.24, y: 0.28, num: 2 },
-  { role: 'df', x: 0.24, y: 0.72, num: 3 },
-  { role: 'mf', x: 0.46, y: 0.5, num: 8 },
+  { role: 'df', x: 0.30, y: 0.28, num: 2 },
+  { role: 'df', x: 0.30, y: 0.72, num: 3 },
+  { role: 'mf', x: 0.44, y: 0.5, num: 8 },
   { role: 'fw', x: 0.68, y: 0.5, num: 9 },
 ];
 

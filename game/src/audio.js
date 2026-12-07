@@ -6,6 +6,8 @@ export class Sound {
     this.ctx = null;
     this.muted = false;
     this.master = null;
+    this.crowdGain = null;
+    this.crowdFilter = null;
   }
 
   ensure() {
@@ -16,8 +18,46 @@ export class Sound {
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.5;
       this.master.connect(this.ctx.destination);
+      this._startCrowd();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+
+  // The crowd never goes quiet: a low looped murmur under the match
+  // that swells with the mood, so the ground feels alive between the
+  // whistles instead of silent.
+  _startCrowd() {
+    const len = this.ctx.sampleRate * 2;
+    const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      // Brown-ish noise: soft, no hiss.
+      last = (last + (Math.random() * 2 - 1) * 0.02) * 0.98;
+      data[i] = last * 3;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    this.crowdFilter = this.ctx.createBiquadFilter();
+    this.crowdFilter.type = 'lowpass';
+    this.crowdFilter.frequency.value = 400;
+    this.crowdGain = this.ctx.createGain();
+    this.crowdGain.gain.value = 0.0;
+    src.connect(this.crowdFilter);
+    this.crowdFilter.connect(this.crowdGain);
+    this.crowdGain.connect(this.master);
+    src.start();
+  }
+
+  // 0 = calm, 1 = bedlam. Called every frame from the game loop.
+  setCrowd(mood) {
+    if (!this.ctx || !this.crowdGain) return;
+    const target = this.muted ? 0 : 0.02 + mood * 0.07;
+    this.crowdGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.4);
+    if (this.crowdFilter) {
+      this.crowdFilter.frequency.setTargetAtTime(300 + mood * 600, this.ctx.currentTime, 0.4);
+    }
   }
 
   toggleMute() {
@@ -85,6 +125,11 @@ export class Sound {
     this._tone(659, 0.5, 'triangle', 0.1, 988);
   }
   groan() { this._noise(0.9, 0.25, 500); }
+  gasp() {
+    // The crowd's "oooh" at a big save: a short rising murmur.
+    this._noise(0.5, 0.3, 1800);
+    this._tone(392, 0.4, 'triangle', 0.08, 523);
+  }
   goalHorn() {
     this._tone(220, 0.7, 'sawtooth', 0.16, 330);
     this._tone(277, 0.7, 'sawtooth', 0.12, 415);

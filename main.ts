@@ -7,6 +7,12 @@
 // The screenshot check below is specific to this game: it refuses a
 // hand-in whose screenshots do not include the title, live play, goal
 // celebration and full-time scenes this entry is judged on.
+//
+// Round 2 polish (resubmitted before the 2026-12-08 04:00 UTC cutoff):
+// the match was rebalanced from headless sims — aimed shooting, lead
+// passes, a keeper who reads each shot once, shot blocks, goal-side
+// defending, body blocking, a working sprint, deliberate tackling and
+// an ambient crowd. See README.md for the full list.
 
 import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,7 +40,7 @@ function screenshotCheck(dir: string): string[] {
   return problems;
 }
 
-console.log(`${gameTitle}: preparing hand-in in ${out}`);
+console.log(`${gameTitle}: preparing hand-in (round 2 polish) in ${out}`);
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });

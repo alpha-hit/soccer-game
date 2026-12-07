@@ -18,20 +18,32 @@ before the final whistle.
 
 ## How it plays
 
-- **Move** with WASD or arrow keys. **Space** shoots at goal, **X** passes
-  to the best-placed teammate, **Shift** sprints (watch the stamina ring).
+- **Move** with WASD or arrow keys. **Space** shoots at goal — hold ↑ or ↓
+  as you shoot to pick a corner. **X** passes to the best-placed teammate,
+  or tackles when you are defending. **Shift** sprints (watch the stamina
+  ring) — sprinting now genuinely makes you faster.
 - **5-a-side:** a keeper, two defenders, a midfielder and a striker per
   team, each holding a formation that shifts with the ball.
-- **Real match flow:** kick-off, goals with a celebration banner and
-  confetti, the crowd rising when the Foxes score, a full-time screen with
-  shots, passes, tackles, saves and possession.
+- **Real match flow:** kick-off, goals with a celebration banner naming the
+  scorer and confetti, the crowd rising when the Foxes score, a final
+  minute with the clock burning red, a full-time screen with shots,
+  passes, tackles, saves and possession.
 - **Three difficulties:** Friendly, Derby and Legend — the Sharks get
-  quicker feet, faster reactions and a braver keeper as you climb.
+  quicker feet, faster reactions, braver tackling and a sharper keeper
+  as you climb.
 - **The Sharks think:** their nearest man presses your ball carrier and
-  can nick it away, their keeper dives at shots and punts the ball clear,
-  and their striker dribbles at your goal and shoots when he is close.
-- **Sound, synthesized live:** referee's whistle, boot thumps, crowd
-  cheers and groans, a goal horn. M to mute.
+  can nick it away, a second man joins the press near their goal, their
+  defenders step goal-side to block your shooting lane and throw
+  themselves at shots, their keeper reads each shot once and dives at
+  the corner he picks — long shots are a comfortable read for him, so
+  work the ball close — and their striker dribbles at your goal and
+  shoots when he is close. Your own keeper punts to a teammate's lane.
+- **Your Foxes think too:** teammates make runs, meet your passes, and
+  only one of them presses at a time — if you hunt the carrier yourself,
+  your mate covers goal-side instead of doubling up.
+- **Sound, synthesized live:** referee's whistle, boot thumps, a crowd
+  murmur that swells with the mood, cheers, groans and a gasp at a big
+  save, a goal horn. M to mute.
 - Keys: Enter to kick off or play again, P/Esc to pause, R to restart,
   M to mute.
 

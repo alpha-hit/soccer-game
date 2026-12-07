@@ -316,7 +316,8 @@ export class Render {
     c.fillText(`${world.score.home}  –  ${world.score.away}`, cx - 20, 65);
     c.fillStyle = TEAMS.away.shirt;
     c.fillText('SHK', cx + 100, 65);
-    c.fillStyle = '#fde047';
+    // The clock burns red in the final thirty seconds.
+    c.fillStyle = world.clock <= 30 && world.phase === PHASE.PLAY ? '#f87171' : '#fde047';
     c.font = 'bold 18px system-ui, sans-serif';
     c.fillText(world.phase === PHASE.TITLE ? '00:00' : world.clockText(), cx + 155, 65);
     // Coach message under the board.
@@ -330,14 +331,17 @@ export class Render {
         c.globalAlpha = 1;
       }
     }
-    // Bottom-left: possession + shots.
-    c.textAlign = 'left';
-    c.fillStyle = 'rgba(10,25,15,0.7)';
-    this.roundRect(c, FIELD.left + 4, FIELD.bottom - 34, 250, 26, 13);
-    c.fill();
-    c.fillStyle = '#e8f5e9';
-    c.font = '12px system-ui, sans-serif';
-    c.fillText(`Possession ${world.possessionPct('home')}% – ${world.possessionPct('away')}%   Shots ${world.stats.shotsHome}–${world.stats.shotsAway}`, FIELD.left + 14, FIELD.bottom - 21);
+    // Bottom-left: possession + shots. Meaningless on the title screen,
+    // so it stays hidden there instead of colliding with the controls.
+    if (world.phase !== PHASE.TITLE) {
+      c.textAlign = 'left';
+      c.fillStyle = 'rgba(10,25,15,0.7)';
+      this.roundRect(c, FIELD.left + 4, FIELD.bottom - 34, 250, 26, 13);
+      c.fill();
+      c.fillStyle = '#e8f5e9';
+      c.font = '12px system-ui, sans-serif';
+      c.fillText(`Possession ${world.possessionPct('home')}% – ${world.possessionPct('away')}%   Shots ${world.stats.shotsHome}–${world.stats.shotsAway}`, FIELD.left + 14, FIELD.bottom - 21);
+    }
     // Bottom-right: sound state.
     c.textAlign = 'right';
     c.fillStyle = 'rgba(255,255,255,0.6)';
@@ -395,7 +399,7 @@ export class Render {
     c.fillText('Press ENTER to kick off  ·  ↑ ↓ to pick a level', cx, 500);
     c.fillStyle = '#b9d8bd';
     c.font = '14px system-ui, sans-serif';
-    c.fillText('Move with WASD or arrows · Space shoots · X passes · Shift sprints', cx, 530);
+    c.fillText('Move with WASD or arrows · Space shoots (↑/↓ picks a corner) · X passes, or tackles when defending · Shift sprints', cx, 530);
   }
 
   drawKickoff(c, world) {
@@ -423,6 +427,11 @@ export class Render {
     c.fillStyle = '#ffffff';
     c.font = 'bold 22px system-ui, sans-serif';
     c.fillText(`${world.score.home} – ${world.score.away}   ·   ${TEAMS[world.goalTeam].name}`, 0, 42);
+    if (typeof world.goalScorer === 'number') {
+      c.fillStyle = '#fde047';
+      c.font = 'bold 19px system-ui, sans-serif';
+      c.fillText(`No. ${world.goalScorer} finds the net!`, 0, 74);
+    }
     c.restore();
   }
 

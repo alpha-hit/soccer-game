@@ -29,7 +29,10 @@ function drainEvents() {
     else if (ev.type === 'goal') { sound.goalHorn(); sound.cheer(); }
     else if (ev.type === 'cheer') sound.cheer();
     else if (ev.type === 'groan') sound.groan();
-    else if (ev.type === 'save') sound.cheer();
+    else if (ev.type === 'save') {
+      if (ev.team === 'home') sound.cheer();
+      else sound.gasp();
+    } else if (ev.type === 'block') sound.kick(0.5);
   }
   world.events.length = 0;
 }
@@ -79,6 +82,7 @@ function frame(now) {
   drainEvents();
   render.draw(world, now / 1000);
   input.endFrame();
+  sound.setCrowd(world.crowdMood);
 
   fpsFrames++;
   if (now - fpsAt >= 1000) {
