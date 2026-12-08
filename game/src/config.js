@@ -15,6 +15,7 @@ export const MATCH = {
   seconds: 120,        // a full match lasts two minutes
   goalCelebrate: 2.6,  // seconds the GOAL banner holds the game
   kickoffPause: 0.9,   // whistle pause before play resumes
+  goldenGoalSeconds: 30, // extra time when the derby is level: next goal wins
   maxGoals: 99,
 };
 
@@ -23,11 +24,17 @@ export const BALL = {
   friction: 0.985,     // per-frame velocity retention at 60fps
   stopSpeed: 6,
   maxSpeed: 780,
-  shootPower: 640,
+  shootPower: 620,
   passMin: 320,        // slowest pass (short, to feet)
   passMax: 540,        // longest driven pass — power scales with distance
   dribbleGap: 15,      // ball sits this far ahead of its owner
-  stealRadius: 20,
+  // A tackle only lands inside this radius — it MUST clear the 30px
+  // body-separation distance, or no presser can ever get close enough
+  // to win the ball and defending becomes decoration (round 3 fix:
+  // the old 20px radius sat inside the 30px separation, so AI tackles
+  // literally never happened and the ball only changed hands on
+  // interceptions and loose balls).
+  stealRadius: 34,
 };
 
 export const PLAYER = {
@@ -47,10 +54,16 @@ export const PLAYER = {
 
 // Difficulty presets: what changes is the away side's pace, reaction and
 // shooting nerve — the player's team plays the same at every level.
+// Round 3: the spread is real now. On Friendly the Sharks press lazily
+// and their keeper is beatable; on Legend they are quicker, win more
+// duels, block more shots and their keeper reads almost everything —
+// and dives for it faster. The Foxes' own keeper is a constant 0.58:
+// how hard the derby is should be about the Sharks, not about your
+// own keeper turning into a sieve on Friendly.
 export const DIFFICULTY = {
-  friendly: { label: 'Friendly', aiSpeed: 0.86, aiReact: 0.55, aiShoot: 0.42, gkSave: 0.42, hint: 'A gentle kickabout. Learn the ropes.' },
-  derby:    { label: 'Derby',    aiSpeed: 1.0,  aiReact: 0.8,  aiShoot: 0.6,  gkSave: 0.58, hint: 'Even sides. The crowd expects a show.' },
-  legend:   { label: 'Legend',   aiSpeed: 1.12, aiReact: 1.0, aiShoot: 0.78, gkSave: 0.72, hint: 'The Sharks are ruthless. Bring your best boots.' },
+  friendly: { label: 'Friendly', aiSpeed: 0.86, aiReact: 0.5, aiShoot: 0.38, gkSave: 0.40, gkDive: 0.85, hint: 'A gentle kickabout. Learn the ropes.' },
+  derby:    { label: 'Derby',    aiSpeed: 1.0,  aiReact: 0.8, aiShoot: 0.58, gkSave: 0.56, gkDive: 1.0, hint: 'Even sides. The crowd expects a show.' },
+  legend:   { label: 'Legend',   aiSpeed: 1.15, aiReact: 1.0, aiShoot: 0.76, gkSave: 0.76, gkDive: 1.2, hint: 'The Sharks are ruthless. Bring your best boots.' },
 };
 
 export const TEAMS = {

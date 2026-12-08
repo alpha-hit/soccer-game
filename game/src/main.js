@@ -32,6 +32,9 @@ function drainEvents() {
     else if (ev.type === 'save') {
       if (ev.team === 'home') sound.cheer();
       else sound.gasp();
+    } else if (ev.type === 'nearmiss') {
+      sound.gasp();
+      if (ev.offWood) sound.post();
     } else if (ev.type === 'block') sound.kick(0.5);
   }
   world.events.length = 0;

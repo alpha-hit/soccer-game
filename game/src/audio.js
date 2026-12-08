@@ -130,6 +130,12 @@ export class Sound {
     this._noise(0.5, 0.3, 1800);
     this._tone(392, 0.4, 'triangle', 0.08, 523);
   }
+  post() {
+    // The ball off the woodwork: a metallic ping, two detuned tones.
+    this._tone(1180, 0.28, 'square', 0.1);
+    this._tone(1247, 0.28, 'square', 0.07);
+    this._noise(0.12, 0.15, 3200);
+  }
   goalHorn() {
     this._tone(220, 0.7, 'sawtooth', 0.16, 330);
     this._tone(277, 0.7, 'sawtooth', 0.12, 415);

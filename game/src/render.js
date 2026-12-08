@@ -60,8 +60,25 @@ export class Render {
   }
 
   drawStands(c, world, now) {
-    c.fillStyle = '#123524';
+    // Dusk over the derby: a deep green gradient darkening toward the
+    // top of the stands, with two floodlight glows washing down from
+    // the corners — a golden-hour ground under the lights.
+    const sky = c.createLinearGradient(0, 0, 0, PITCH.h);
+    sky.addColorStop(0, '#0e2f1e');
+    sky.addColorStop(0.5, '#123524');
+    sky.addColorStop(1, '#0c2a1b');
+    c.fillStyle = sky;
     c.fillRect(0, 0, PITCH.w, PITCH.h);
+    for (const fx of [70, PITCH.w - 70]) {
+      const glow = c.createRadialGradient(fx, 6, 4, fx, 6, 260);
+      glow.addColorStop(0, 'rgba(253, 230, 138, 0.20)');
+      glow.addColorStop(1, 'rgba(253, 230, 138, 0)');
+      c.fillStyle = glow;
+      c.fillRect(fx - 260, 0, 520, 260);
+      // The floodlight head itself.
+      c.fillStyle = '#fde68a';
+      c.fillRect(fx - 16, 2, 32, 8);
+    }
     // Stands: two tiers of crowd dots above and below the pitch.
     const excited = world.crowdMood > 0.8;
     for (const d of this.crowd) {
@@ -265,6 +282,17 @@ export class Render {
   drawBall(c, world) {
     const b = world.ball;
     const lift = b.z || 0;
+    // Trail of a hard-hit ball: fading ghosts of where it has been.
+    const trail = world.ballTrail || [];
+    for (let i = 0; i < trail.length; i++) {
+      const t = trail[i];
+      c.globalAlpha = (i / trail.length) * 0.35;
+      c.fillStyle = '#f8fafc';
+      c.beginPath();
+      c.arc(t.x, t.y, BALL.r * (0.4 + 0.5 * (i / trail.length)), 0, Math.PI * 2);
+      c.fill();
+    }
+    c.globalAlpha = 1;
     // Shadow shrinks as the ball rises.
     const shR = BALL.r * (1 - Math.min(0.4, lift / 300));
     c.fillStyle = 'rgba(0,0,0,0.3)';
@@ -302,10 +330,11 @@ export class Render {
   }
 
   drawHud(c, world) {
-    // Scoreboard pill, top centre.
+    // Scoreboard pill, top centre. Wide enough for the golden-goal
+    // clock ("GG 00:30") as well as the regulation clock.
     const cx = PITCH.w / 2;
     c.fillStyle = 'rgba(10,25,15,0.85)';
-    this.roundRect(c, cx - 190, 44, 380, 40, 20);
+    this.roundRect(c, cx - 200, 44, 400, 40, 20);
     c.fill();
     c.font = 'bold 20px system-ui, sans-serif';
     c.textAlign = 'center';
@@ -397,9 +426,12 @@ export class Render {
     c.fillStyle = '#ffffff';
     c.font = 'bold 19px system-ui, sans-serif';
     c.fillText('Press ENTER to kick off  ·  ↑ ↓ to pick a level', cx, 500);
+    c.fillStyle = '#fde047';
+    c.font = '15px system-ui, sans-serif';
+    c.fillText('Level at full time? Golden goal — 30 seconds, next goal wins the derby.', cx, 526);
     c.fillStyle = '#b9d8bd';
     c.font = '14px system-ui, sans-serif';
-    c.fillText('Move with WASD or arrows · Space shoots (↑/↓ picks a corner) · X passes, or tackles when defending · Shift sprints', cx, 530);
+    c.fillText('Move with WASD or arrows · Space shoots (↑/↓ picks a corner) · X passes, or tackles when defending · Shift sprints', cx, 556);
   }
 
   drawKickoff(c, world) {
@@ -420,10 +452,15 @@ export class Render {
     c.save();
     c.translate(cx, 250);
     c.scale(pop, pop);
+    // A dark pill behind the banner so the scorer line stays readable
+    // over the players milling behind it.
+    c.fillStyle = 'rgba(6,20,12,0.55)';
+    this.roundRect(c, -240, -58, 480, 150, 24);
+    c.fill();
     c.textAlign = 'center';
     c.fillStyle = world.goalTeam === 'home' ? TEAMS.home.shirt : TEAMS.away.shirt;
-    c.font = 'bold 64px system-ui, sans-serif';
-    c.fillText('GOAL!', 0, 0);
+    c.font = world.goldenGoal ? 'bold 52px system-ui, sans-serif' : 'bold 64px system-ui, sans-serif';
+    c.fillText(world.goldenGoal ? 'GOLDEN GOAL!' : 'GOAL!', 0, 0);
     c.fillStyle = '#ffffff';
     c.font = 'bold 22px system-ui, sans-serif';
     c.fillText(`${world.score.home} – ${world.score.away}   ·   ${TEAMS[world.goalTeam].name}`, 0, 42);
@@ -449,8 +486,9 @@ export class Render {
     c.fillStyle = world.score.home > world.score.away ? '#4ade80'
       : world.score.home < world.score.away ? '#f87171' : '#e8f5e9';
     c.fillText(world.resultText(), cx, 272);
-    // Stats card: label left, value right, one row per stat.
-    c.fillStyle = 'rgba(255,255,255,0.1)';
+    // Stats card: label left, value right, one row per stat. Opaque
+    // enough that the players behind it do not show through the numbers.
+    c.fillStyle = 'rgba(10,25,15,0.72)';
     this.roundRect(c, cx - 220, 300, 440, 140, 16);
     c.fill();
     c.fillStyle = '#e8f5e9';

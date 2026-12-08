@@ -27,20 +27,33 @@ before the final whistle.
 - **Real match flow:** kick-off, goals with a celebration banner naming the
   scorer and confetti, the crowd rising when the Foxes score, a final
   minute with the clock burning red, a full-time screen with shots,
-  passes, tackles, saves and possession.
+  passes, tackles, saves and possession. Level at the whistle? Golden
+  goal — 30 seconds of extra time, next goal wins the derby.
+- **Drama in the margins:** a shot off the woodwork pings back into play
+  with a gasp from the crowd; one that whistles inches wide gets a
+  "so close" from the bench. Hard-hit balls leave a fading trail, and
+  sprinting boots kick up chalk dust under the floodlights.
 - **Three difficulties:** Friendly, Derby and Legend — the Sharks get
-  quicker feet, faster reactions, braver tackling and a sharper keeper
-  as you climb.
+  quicker feet, faster reactions, braver tackling, more shot blocks and
+  a sharper keeper as you climb, so Legend is a genuinely harder derby
+  than Friendly, not just a faster one. A team that is behind chases
+  the game late on, pushing an extra man up.
 - **The Sharks think:** their nearest man presses your ball carrier and
-  can nick it away, a second man joins the press near their goal, their
-  defenders step goal-side to block your shooting lane and throw
-  themselves at shots, their keeper reads each shot once and dives at
-  the corner he picks — long shots are a comfortable read for him, so
-  work the ball close — and their striker dribbles at your goal and
-  shoots when he is close. Your own keeper punts to a teammate's lane.
-- **Your Foxes think too:** teammates make runs, meet your passes, and
-  only one of them presses at a time — if you hunt the carrier yourself,
-  your mate covers goal-side instead of doubling up.
+  can nick it away — tackling is real now, a presser in contact wins
+  duels instead of bouncing off — a second man joins the press near
+  their goal, their defenders step goal-side to block your shooting
+  lane and throw themselves at shots, their keeper reads each shot
+  once and dives at the corner he picks — long shots are a comfortable
+  read for him, so work the ball close — and their striker dribbles at
+  your goal, looks for a mate in a better spot instead of shooting
+  into a block, and shoots when he is close. Your own keeper punts to
+  a teammate's lane.
+- **Your Foxes think too:** teammates make runs, meet your passes — a
+  through ball is played into the space a sprinting mate is running
+  into — and only one of them presses at a time — if you hunt the
+  carrier yourself, your mate covers goal-side instead of doubling up.
+  Your striker still shoots, but only with a clean look, and lays it
+  off when a mate is better placed: you decide the derby, not him.
 - **Sound, synthesized live:** referee's whistle, boot thumps, a crowd
   murmur that swells with the mood, cheers, groans and a gasp at a big
   save, a goal horn. M to mute.
