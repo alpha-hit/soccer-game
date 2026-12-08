@@ -50,8 +50,12 @@ export class World {
     this.time = 0;                 // seconds elapsed in the match
     this.clock = MATCH.seconds;    // seconds left
     this.score = { home: 0, away: 0 };
-    this.stats = { shotsHome: 0, shotsAway: 0, passes: 0, tackles: 0, saves: 0 };
+    this.stats = { shotsHome: 0, shotsAway: 0, passes: 0, tackles: 0, saves: 0, throughBalls: 0, drivenShots: 0 };
     this.possession = { home: 0, away: 0 };
+    this.goalLog = [];             // every goal: { t (seconds), team, scorer }
+    this.playerGoals = {};         // 'home:9' -> goals, for man of the match
+    this.keeperSaves = { home: 0, away: 0 };
+    this.motm = null;              // computed at full time
     this.lastTouch = 'home';
     this.goalScorer = null;
     this.goalTeam = null;
@@ -107,8 +111,12 @@ export class World {
 
   startMatch() {
     this.score = { home: 0, away: 0 };
-    this.stats = { shotsHome: 0, shotsAway: 0, passes: 0, tackles: 0, saves: 0 };
+    this.stats = { shotsHome: 0, shotsAway: 0, passes: 0, tackles: 0, saves: 0, throughBalls: 0, drivenShots: 0 };
     this.possession = { home: 0, away: 0 };
+    this.goalLog = [];
+    this.playerGoals = {};
+    this.keeperSaves = { home: 0, away: 0 };
+    this.motm = null;
     this.time = 0;
     this.clock = MATCH.seconds;
     this.particles = [];
@@ -247,6 +255,24 @@ export class World {
     this.phase = PHASE.FULLTIME;
     this.phaseAt = this.time;
     this.events.push({ type: 'whistle-long' });
+    // Man of the match: the derby's top scorer; a tie goes to the
+    // scorer of the latest goal; a goalless derby goes to the keeper
+    // who kept it that way.
+    let motm = null;
+    let bestGoals = 0;
+    for (const entry of this.goalLog) {
+      const key = `${entry.team}:${entry.scorer}`;
+      const goals = this.playerGoals[key] || 0;
+      if (goals > bestGoals || (goals === bestGoals && goals > 0)) {
+        bestGoals = goals;
+        motm = { team: entry.team, num: entry.scorer, goals, saves: 0 };
+      }
+    }
+    if (!motm) {
+      const home = this.keeperSaves.home >= this.keeperSaves.away ? 'home' : 'away';
+      motm = { team: home, num: 1, goals: 0, saves: this.keeperSaves[home] };
+    }
+    this.motm = motm;
     const gg = this.goldenGoal ? 'Golden goal! ' : '';
     if (this.score.home > this.score.away) {
       this.say(`${gg}Full time — the Foxes take the derby!`);
@@ -293,8 +319,13 @@ export class World {
 
     if (p.hasBall) {
       this.carryBall(p);
-      if (input.wasPressed('shoot')) this.shoot(p, sound, input.axis().y);
-      else if (input.wasPressed('pass')) this.pass(p, sound);
+      // Shift is the power modifier: Shift+Space is a driven shot
+      // (harder, wilder), Shift+X is a through ball played into the
+      // space ahead of your most advanced mate instead of to feet.
+      // A driven shot is a choice, not a free upgrade: it flies
+      // faster but sprays wider, so it is for when you mean it.
+      if (input.wasPressed('shoot')) this.shoot(p, sound, input.axis().y, input.is('sprint'));
+      else if (input.wasPressed('pass')) this.pass(p, sound, input.is('sprint'));
     } else if (this.ball.owner === null && dist(p.x, p.y, this.ball.x, this.ball.y) < PLAYER.r + BALL.r + 2) {
       this.takeBall(p);
     } else if (input.wasPressed('pass') && this.ball.owner && this.ball.owner.team === 'away'
@@ -357,7 +388,8 @@ export class World {
   // the difference. The player steers it with up/down as they shoot;
   // AI shooters pick a corner. Placement matters: the keeper reads one
   // corner, so a well-placed shot beats him where a central one would not.
-  shoot(p, sound, aimY = 0) {
+  // driven: a Shift+Space shot — 18% more power, but a wider spray.
+  shoot(p, sound, aimY = 0, driven = false) {
     const goalX = p.team === 'home' ? this.awayGoalX() : this.homeGoalX();
     const gy = this.goalCenterY();
     const corner = aimY === 0 ? this.rng.pick([-1, 1]) : Math.sign(aimY);
@@ -367,9 +399,12 @@ export class World {
     // is still an option, just a worse one.
     const harried = this.players.some((q) => q.team !== p.team && q.role !== 'gk'
       && dist(q.x, q.y, p.x, p.y) < 55);
-    const spread = harried ? this.rng.range(-34, 34) : this.rng.range(-14, 14);
+    const spread = harried ? this.rng.range(-34, 34)
+      : driven ? this.rng.range(-24, 24) : this.rng.range(-14, 14);
     const ang = angleTo(p.x, p.y, goalX, targetY + spread);
-    const power = BALL.shootPower * this.rng.range(0.9, 1.1) * (harried ? 0.92 : 1);
+    const power = BALL.shootPower * this.rng.range(0.9, 1.1) * (harried ? 0.92 : 1)
+      * (driven ? BALL.drivenPowerMul : 1);
+    if (driven) this.stats.drivenShots++;
     this.releaseBall(p);
     this.ball.vx = Math.cos(ang) * power;
     this.ball.vy = Math.sin(ang) * power;
@@ -387,11 +422,18 @@ export class World {
     if (sound) sound.kick(1);
   }
 
-  pass(p, sound) {
+  // through: a Shift+X ball — played into the space ahead of the
+  // most advanced mate, not to his feet, so he runs onto it at pace.
+  // The AI's own through balls (a mate sprinting into space) count
+  // the same way; the stat is how often the derby is split open.
+  pass(p, sound, through = false) {
     const mates = this.players.filter((q) => q.team === p.team && q !== p && q.role !== 'gk');
     if (!mates.length) return;
     // Best mate: ahead of the player, in the direction they face, not too far,
     // and with space — a pass to a marked man is a turnover waiting to happen.
+    // A through ball ignores the safe choice and takes the furthest man
+    // upfield instead: the run is the point, and the ball is played
+    // further ahead of him, into the gap he is running into.
     const foes = this.players.filter((q) => q.team !== p.team && q.role !== 'gk');
     let best = mates[0];
     let bestScore = -Infinity;
@@ -403,6 +445,10 @@ export class World {
       const score = align * 2 - d / 400 + Math.min(nearestFoe, 200) / 200;
       if (score > bestScore) { bestScore = score; best = q; }
     }
+    if (through) {
+      const up = p.team === 'home' ? 1 : -1;
+      best = mates.reduce((a, b) => (up * b.x > up * a.x ? b : a));
+    }
     // Lead the receiver: pass to where they will be, not where they are,
     // and drive it harder the further it has to travel, so a long ball
     // still arrives at feet instead of dying halfway or overshooting.
@@ -410,13 +456,16 @@ export class World {
     // played further ahead of him, into the gap he is running into —
     // a pass to his feet would kill the run.
     const d = dist(p.x, p.y, best.x, best.y);
-    const power = clamp(300 + d * 0.55, BALL.passMin, BALL.passMax);
+    const power = through
+      ? clamp(320 + d * 0.6, BALL.passMin, BALL.passThroughMax)
+      : clamp(300 + d * 0.55, BALL.passMin, BALL.passMax);
     const eta = d / power;
     const upfield = p.team === 'home' ? best.vx : -best.vx;
     const mateSpeed = Math.hypot(best.vx, best.vy);
     const nearestFoeToMate = foes.reduce((m, f) => Math.min(m, dist(f.x, f.y, best.x, best.y)), Infinity);
-    const throughBall = upfield > 90 && mateSpeed > 90 && nearestFoeToMate > 60;
-    const lead = throughBall ? 1.7 : 0.8;
+    const throughBall = through || (upfield > 90 && mateSpeed > 90 && nearestFoeToMate > 60);
+    const lead = through ? BALL.throughLead : throughBall ? 1.7 : 0.8;
+    if (throughBall) this.stats.throughBalls++;
     const tx = best.x + best.vx * eta * lead;
     const ty = best.y + best.vy * eta * lead;
     const ang = angleTo(p.x, p.y, tx, ty);
@@ -803,22 +852,32 @@ export class World {
     const gy = this.goalCenterY();
     // A keeper who has the ball punts it upfield after a short hold,
     // however they came by it — never a permanent dead end. He picks
-    // the furthest-upfield mate and drives it toward their lane.
+    // the mate with the most SPACE, not the furthest upfield: the old
+    // punt went to the furthest man every time, straight into the
+    // press, and more than half of all keeper distributions were lost
+    // within three seconds. A punt is a pass, so it is marked as one —
+    // the nearest mate runs onto where it is going instead of everyone
+    // standing off while the ball rolls loose.
     if (this.ball.owner === p) {
       if (this.time - p.holdAt > 0.6) {
         const dir = p.team === 'home' ? 1 : -1;
         const mates = this.players.filter((q) => q.team === p.team && q.role !== 'gk');
-        const target = mates.length
-          ? mates.reduce((a, b) => (dir * b.x > dir * a.x ? b : a))
-          : null;
+        const foes = this.players.filter((q) => q.team !== p.team && q.role !== 'gk');
+        let target = null;
+        let bestSpace = -Infinity;
+        for (const q of mates) {
+          const nearestFoe = foes.reduce((m, f) => Math.min(m, dist(f.x, f.y, q.x, q.y)), Infinity);
+          const space = nearestFoe + dir * q.x * 0.15;
+          if (space > bestSpace) { bestSpace = space; target = q; }
+        }
         this.releaseBall(p);
-        this.ball.vx = dir * this.rng.range(380, 480);
+        this.ball.vx = dir * this.rng.range(360, 430);
         this.ball.vy = target
           ? clamp((target.y - this.ball.y) * 1.4, -200, 200) + this.rng.range(-40, 40)
           : this.rng.range(-140, 140);
         this.ball.shotId = 0;
         this.ball.blockSet = null;
-        this.ball.lastPassTeam = null;
+        this.ball.lastPassTeam = p.team;
         this.events.push({ type: 'kick', power: 0.7 });
       }
       return;
@@ -884,7 +943,10 @@ export class World {
       const saveChance = isShot ? (dive.saved ? 1 : 0) : (ballSpeed > 420 ? 1 - keeperSave : 0.95);
       if (this.rng.chance(saveChance)) {
         this.takeBall(p);
-        if (ballSpeed > 260) this.stats.saves++;
+        if (ballSpeed > 260) {
+          this.stats.saves++;
+          this.keeperSaves[p.team]++;
+        }
         this.events.push({ type: 'save', team: p.team });
         this.say(p.team === 'home' ? 'What a save by the Foxes keeper!' : 'The Sharks keeper gathers it.');
       }
@@ -1016,6 +1078,12 @@ export class World {
     this.score[team]++;
     this.goalTeam = team;
     this.goalScorer = this.ball.owner ? this.ball.owner.num : this.lastTouch;
+    // The match report: every goal is logged with its time, and every
+    // scorer is counted, so the full-time screen can name the derby's
+    // story instead of just the scoreline.
+    this.goalLog.push({ t: this.time, team, scorer: this.goalScorer });
+    const key = `${team}:${this.goalScorer}`;
+    this.playerGoals[key] = (this.playerGoals[key] || 0) + 1;
     this.ball.owner = null;
     this.phase = PHASE.GOAL;
     this.phaseAt = this.time;
@@ -1106,6 +1174,23 @@ export class World {
   }
 
   // --- helpers for the UI ----------------------------------------------
+
+  // Elapsed match time as MM:SS, for the goal log on the full-time screen.
+  goalTimeText(t) {
+    const s = Math.floor(t);
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  // Man of the match, in words, for the full-time screen.
+  motmText() {
+    const m = this.motm;
+    if (!m) return '';
+    const team = m.team === 'home' ? 'Amber Foxes' : 'Cobalt Sharks';
+    if (m.goals > 0) {
+      return `Man of the match: No. ${m.num}, ${team} — ${m.goals} goal${m.goals > 1 ? 's' : ''}`;
+    }
+    return `Man of the match: No. 1, ${team} — ${m.saves} save${m.saves === 1 ? '' : 's'} kept it level`;
+  }
 
   clockText() {
     if (this.extraTime) {

@@ -44,8 +44,17 @@ function placeForShot(world, shot) {
     world.score = { home: 3, away: 2 };
     world.time = 120;
     world.clock = 0;
-    world.stats = { shotsHome: 9, shotsAway: 6, passes: 21, tackles: 8, saves: 3 };
+    world.stats = { shotsHome: 9, shotsAway: 6, passes: 21, tackles: 8, saves: 3, throughBalls: 4, drivenShots: 2 };
     world.possession = { home: 68, away: 52 };
+    world.goalLog = [
+      { t: 23, team: 'home', scorer: 9 },
+      { t: 41, team: 'away', scorer: 8 },
+      { t: 68, team: 'home', scorer: 9 },
+      { t: 89, team: 'away', scorer: 2 },
+      { t: 107, team: 'home', scorer: 8 },
+    ];
+    world.playerGoals = { 'home:9': 2, 'away:8': 1, 'home:8': 1, 'away:2': 1 };
+    world.motm = { team: 'home', num: 9, goals: 2, saves: 0 };
     world.phase = PHASE.FULLTIME;
     world.phaseAt = world.time;
     world.say('Full time — the Foxes take the derby!');

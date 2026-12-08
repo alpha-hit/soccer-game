@@ -371,11 +371,15 @@ export class Render {
       c.font = '12px system-ui, sans-serif';
       c.fillText(`Possession ${world.possessionPct('home')}% – ${world.possessionPct('away')}%   Shots ${world.stats.shotsHome}–${world.stats.shotsAway}`, FIELD.left + 14, FIELD.bottom - 21);
     }
-    // Bottom-right: sound state.
-    c.textAlign = 'right';
-    c.fillStyle = 'rgba(255,255,255,0.6)';
-    c.font = '12px system-ui, sans-serif';
-    c.fillText('M mute · P pause · R restart', FIELD.right - 10, FIELD.bottom - 21);
+    // Bottom-right: sound state. Hidden on the title screen, where the
+    // controls are already listed in full — it used to collide with
+    // the second controls line.
+    if (world.phase !== PHASE.TITLE) {
+      c.textAlign = 'right';
+      c.fillStyle = 'rgba(255,255,255,0.6)';
+      c.font = '12px system-ui, sans-serif';
+      c.fillText('M mute · P pause · R restart', FIELD.right - 10, FIELD.bottom - 21);
+    }
   }
 
   roundRect(c, x, y, w, h, r) {
@@ -425,13 +429,16 @@ export class Render {
     });
     c.fillStyle = '#ffffff';
     c.font = 'bold 19px system-ui, sans-serif';
-    c.fillText('Press ENTER to kick off  ·  ↑ ↓ to pick a level', cx, 500);
+    c.fillText('Press ENTER to kick off  ·  ↑ ↓ to pick a level', cx, 492);
     c.fillStyle = '#fde047';
     c.font = '15px system-ui, sans-serif';
-    c.fillText('Level at full time? Golden goal — 30 seconds, next goal wins the derby.', cx, 526);
+    c.fillText('Level at full time? Golden goal — 30 seconds, next goal wins the derby.', cx, 516);
     c.fillStyle = '#b9d8bd';
     c.font = '14px system-ui, sans-serif';
-    c.fillText('Move with WASD or arrows · Space shoots (↑/↓ picks a corner) · X passes, or tackles when defending · Shift sprints', cx, 556);
+    c.fillText('Move with WASD or arrows · Space shoots (↑/↓ picks a corner) · X passes, or tackles when defending · Shift sprints', cx, 538);
+    c.fillStyle = '#fde047';
+    c.font = '14px system-ui, sans-serif';
+    c.fillText('Shift+X: through ball into space  ·  Shift+Space: driven shot — harder, wilder', cx, 560);
   }
 
   drawKickoff(c, world) {
@@ -486,31 +493,77 @@ export class Render {
     c.fillStyle = world.score.home > world.score.away ? '#4ade80'
       : world.score.home < world.score.away ? '#f87171' : '#e8f5e9';
     c.fillText(world.resultText(), cx, 272);
-    // Stats card: label left, value right, one row per stat. Opaque
-    // enough that the players behind it do not show through the numbers.
+    // Man of the match: the derby's story in one line.
+    if (world.motm) {
+      c.fillStyle = '#fde047';
+      c.font = 'bold 18px system-ui, sans-serif';
+      c.fillText(world.motmText(), cx, 298);
+    }
+    // Two cards: match stats on the left, the goal log on the right —
+    // the full-time screen should read like a match report, not just
+    // a scoreline. Opaque enough that the players behind it do not
+    // show through the numbers.
+    const cardY = 312;
+    const cardH = 184;
     c.fillStyle = 'rgba(10,25,15,0.72)';
-    this.roundRect(c, cx - 220, 300, 440, 140, 16);
+    this.roundRect(c, cx - 330, cardY, 315, cardH, 16);
     c.fill();
+    this.roundRect(c, cx + 15, cardY, 315, cardH, 16);
+    c.fill();
+    c.font = 'bold 14px system-ui, sans-serif';
+    c.fillStyle = '#fde047';
+    c.textAlign = 'left';
+    c.fillText('MATCH STATS', cx - 300, cardY + 22);
+    c.fillText('GOALS', cx + 45, cardY + 22);
     c.fillStyle = '#e8f5e9';
     c.font = '16px system-ui, sans-serif';
     const rows = [
       ['Shots', `${world.stats.shotsHome}  –  ${world.stats.shotsAway}`],
       ['Passes', `${world.stats.passes}`],
+      ['Through balls', `${world.stats.throughBalls || 0}`],
+      ['Driven shots', `${world.stats.drivenShots || 0}`],
       ['Tackles', `${world.stats.tackles}`],
       ['Saves', `${world.stats.saves}`],
       ['Possession', `${world.possessionPct('home')}%  –  ${world.possessionPct('away')}%`],
     ];
     rows.forEach(([label, value], i) => {
-      const y = 330 + i * 24;
+      const y = cardY + 48 + i * 22;
       c.textAlign = 'left';
-      c.fillText(label, cx - 190, y);
+      c.fillText(label, cx - 300, y);
       c.textAlign = 'right';
-      c.fillText(value, cx + 190, y);
+      c.fillText(value, cx - 45, y);
     });
+    const log = world.goalLog || [];
+    if (!log.length) {
+      c.textAlign = 'left';
+      c.fillStyle = '#b9d8bd';
+      c.font = '15px system-ui, sans-serif';
+      c.fillText('No goals — a derby of defences.', cx + 45, cardY + 48);
+    } else {
+      // Five rows fit in the card: show the last five goals, and count
+      // the earlier ones on the last row when there are more.
+      const shown = log.length > 5 ? log.slice(-4) : log.slice(-5);
+      shown.forEach((g, i) => {
+        const y = cardY + 48 + i * 22;
+        c.textAlign = 'left';
+        c.fillStyle = '#e8f5e9';
+        c.font = '16px system-ui, sans-serif';
+        c.fillText(`${world.goalTimeText(g.t)}  No. ${g.scorer}`, cx + 45, y);
+        c.textAlign = 'right';
+        c.fillStyle = g.team === 'home' ? TEAMS.home.shirt : TEAMS.away.shirt;
+        c.fillText(g.team === 'home' ? 'FOX' : 'SHK', cx + 300, y);
+      });
+      if (log.length > 5) {
+        c.textAlign = 'left';
+        c.fillStyle = '#b9d8bd';
+        c.font = '13px system-ui, sans-serif';
+        c.fillText(`…and ${log.length - 5} earlier`, cx + 45, cardY + 48 + 4 * 22);
+      }
+    }
     c.textAlign = 'center';
     c.fillStyle = '#ffffff';
     c.font = 'bold 18px system-ui, sans-serif';
-    c.fillText('Press R for a rematch  ·  Enter to play again', cx, 470);
+    c.fillText('Press R for a rematch  ·  Enter to play again', cx, 520);
   }
 
   drawPaused(c, world) {

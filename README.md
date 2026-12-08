@@ -19,16 +19,20 @@ before the final whistle.
 ## How it plays
 
 - **Move** with WASD or arrow keys. **Space** shoots at goal — hold ↑ or ↓
-  as you shoot to pick a corner. **X** passes to the best-placed teammate,
-  or tackles when you are defending. **Shift** sprints (watch the stamina
-  ring) — sprinting now genuinely makes you faster.
+  as you shoot to pick a corner. **Shift+Space** is a driven shot: 18%
+  harder, but it sprays wider. **X** passes to the best-placed teammate,
+  or tackles when you are defending. **Shift+X** plays a through ball
+  into the space ahead of your most advanced mate, for him to run onto.
+  **Shift** sprints (watch the stamina ring) — sprinting now genuinely
+  makes you faster.
 - **5-a-side:** a keeper, two defenders, a midfielder and a striker per
   team, each holding a formation that shifts with the ball.
 - **Real match flow:** kick-off, goals with a celebration banner naming the
   scorer and confetti, the crowd rising when the Foxes score, a final
   minute with the clock burning red, a full-time screen with shots,
-  passes, tackles, saves and possession. Level at the whistle? Golden
-  goal — 30 seconds of extra time, next goal wins the derby.
+  passes, through balls, driven shots, tackles, saves and possession —
+  plus a goal log with every scorer and a man of the match. Level at the
+  whistle? Golden goal — 30 seconds of extra time, next goal wins the derby.
 - **Drama in the margins:** a shot off the woodwork pings back into play
   with a gasp from the crowd; one that whistles inches wide gets a
   "so close" from the bench. Hard-hit balls leave a fading trail, and
@@ -47,7 +51,9 @@ before the final whistle.
   read for him, so work the ball close — and their striker dribbles at
   your goal, looks for a mate in a better spot instead of shooting
   into a block, and shoots when he is close. Your own keeper punts to
-  a teammate's lane.
+  a teammate's lane — and now he picks the mate with the most space
+  instead of hoofing it to the furthest man, so a keeper's distribution
+  starts an attack instead of handing the ball straight back.
 - **Your Foxes think too:** teammates make runs, meet your passes — a
   through ball is played into the space a sprinting mate is running
   into — and only one of them presses at a time — if you hunt the

@@ -27,6 +27,9 @@ export const BALL = {
   shootPower: 620,
   passMin: 320,        // slowest pass (short, to feet)
   passMax: 540,        // longest driven pass — power scales with distance
+  passThroughMax: 580, // a through ball is hit harder, into space
+  throughLead: 2.2,    // how far ahead of a runner a through ball is played
+  drivenPowerMul: 1.18, // Shift+Space: a driven shot flies 18% harder — and sprays wider
   dribbleGap: 15,      // ball sits this far ahead of its owner
   // A tackle only lands inside this radius — it MUST clear the 30px
   // body-separation distance, or no presser can ever get close enough

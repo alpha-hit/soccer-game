@@ -8,14 +8,13 @@
 // hand-in whose screenshots do not include the title, live play, goal
 // celebration and full-time scenes this entry is judged on.
 //
-// Round 3 polish (resubmitted before the 2026-12-08 10:00 UTC cutoff):
-// the match was rebalanced from headless sims — working tackles (the old
-// steal radius sat inside the body-separation distance, so AI tackles
-// never happened), golden-goal extra time for a level derby, woodwork
-// and near-miss drama, through balls, carriers who look for a better
-// placed mate instead of shooting into a block, chasing-the-game shape,
-// a real difficulty spread, floodlights and a ball trail. See README.md
-// for the full list.
+// Round 4 polish (resubmitted before the 2026-12-08 16:00 UTC final):
+// the match was rebalanced from headless sims — keeper distribution
+// now picks the mate with space (the old punt to the furthest man was
+// lost within three seconds more than half the time), the player gets
+// a through ball (Shift+X) and a driven shot (Shift+Space), and the
+// full-time screen is a match report: a goal log with every scorer
+// and a man of the match. See README.md for the full list.
 
 import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,7 +42,7 @@ function screenshotCheck(dir: string): string[] {
   return problems;
 }
 
-console.log(`${gameTitle}: preparing hand-in (round 3 polish) in ${out}`);
+console.log(`${gameTitle}: preparing hand-in (round 4 polish) in ${out}`);
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
